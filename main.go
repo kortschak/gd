@@ -58,6 +58,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	srcPath, err := filepath.Abs(flag.Arg(0))
+	if err != nil {
+		log.Fatal(err)
+	}
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, flag.Arg(0), src, parser.ParseComments)
 	if err != nil {
@@ -128,7 +132,11 @@ func main() {
 				log.Fatal(err)
 			}
 			for i, e := range r {
-				if e.File != flag.Arg(0) {
+				file, err := filepath.Abs(e.File)
+				if err != nil {
+					log.Fatal(err)
+				}
+				if file != srcPath {
 					log.Fatalf("called event generator in dependency file: %s:%d", e.File, e.Line)
 				}
 				switch e.Stream {
