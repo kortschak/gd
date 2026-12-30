@@ -162,7 +162,7 @@ func main() {
 					}
 				case "image":
 					if *inline {
-						e.Image = strings.TrimPrefix(e.Image, "data:image/svg+xml,")
+						e.Image = inlineURI(e.Image)
 						if e.Title == "" {
 							_, err = fmt.Fprintf(out, "![%s](%s)\n\n", e.Text, e.Image)
 							if err != nil {
@@ -309,6 +309,19 @@ func longestTicks(s string) int {
 		l++
 	}
 	return max(m, l)
+}
+
+// inlineURI returns the data: URI uri in a form that can be used as a
+// Markdown link destination. SVG events hold unescaped XML, so they are
+// base64-encoded. Other images are already encoded and are returned
+// unaltered.
+func inlineURI(uri string) string {
+	const svg = "data:image/svg+xml,"
+	if !strings.HasPrefix(uri, svg) {
+		return uri
+	}
+	data := strings.TrimPrefix(uri, svg)
+	return "data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(data))
 }
 
 func skip(n int, sc *bufio.Scanner) error {
