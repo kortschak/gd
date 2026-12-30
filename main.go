@@ -163,6 +163,12 @@ func main() {
 				case "image":
 					if *inline {
 						e.Image = inlineURI(e.Image)
+						if *quote {
+							_, err = fmt.Fprint(out, "> ")
+							if err != nil {
+								log.Fatal(err)
+							}
+						}
 						if e.Title == "" {
 							_, err = fmt.Fprintf(out, "![%s](%s)\n\n", e.Text, e.Image)
 							if err != nil {
