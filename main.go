@@ -308,7 +308,7 @@ func longestTicks(s string) int {
 		}
 		l++
 	}
-	return m
+	return max(m, l)
 }
 
 func skip(n int, sc *bufio.Scanner) error {
